@@ -1,0 +1,668 @@
+{
+  "info": {
+    "_postman_id": "3cb986ca-2aad-4f69-8771-d3e530583417",
+    "name": "Task17 - Pure PHP Backend API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Chạy thủ công: Đăng ký → Đăng nhập → Thêm tin → đọc/tìm/sắp xếp/sửa → Upload (chọn file) → Xóa file/tin → Đăng xuất. Token, news_id, file_id được lưu tự động. Không chạy toàn bộ Collection Runner khi chưa chọn file và sắp thứ tự đăng xuất cuối cùng."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:9000/task17/api",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "news_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "file_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "email",
+      "value": "student.task17@example.test",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "Task17Pass!2026",
+      "type": "string"
+    },
+    {
+      "key": "thumbnail_path",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Response JSON thống nhất với HTTP status\", function () {",
+          "    const body = pm.response.json();",
+          "    pm.expect(body).to.have.all.keys(\"success\", \"status\", \"message\", \"data\");",
+          "    pm.expect(body.status).to.eql(pm.response.code);",
+          "    pm.expect(body.success).to.eql(pm.response.code >= 200 && pm.response.code < 300);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Đăng ký tài khoản",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/register.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register.php"
+              ]
+            },
+            "description": "Đổi biến email nếu nhận 409; tài khoản mẫu là dữ liệu kiểm thử.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Sinh viên Task17\",\n    \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Đăng nhập",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/login.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login.php"
+              ]
+            },
+            "description": "Tự lưu token. Không chia sẻ collection sau khi đã lưu token thật.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{email}}\",\n    \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set(\"token\", pm.response.json().data.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Đăng xuất",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/logout.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "logout.php"
+              ]
+            },
+            "description": "Chạy cuối cùng. Chỉ thu hồi token hiện tại."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) { pm.collectionVariables.unset(\"token\"); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Public News",
+      "item": [
+        {
+          "name": "Kiểm tra API",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": []
+            },
+            "description": "Không yêu cầu đăng nhập.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Danh sách tin đã xuất bản",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/public/news.php?page=1&limit=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "public",
+                "news.php"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Chỉ trả published; limit từ 1 đến 100.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Chi tiết tin đã xuất bản",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/public/news-detail.php?id={{news_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "public",
+                "news-detail.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{news_id}}"
+                }
+              ]
+            },
+            "description": "Chạy Thêm tin trước để lưu news_id. Bản nháp trả 404.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Private News",
+      "item": [
+        {
+          "name": "Thêm tin tức",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/private/create.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "private",
+                "create.php"
+              ]
+            },
+            "description": "Tự lưu news_id. status: draft hoặc published.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"Tin công nghệ Task17\",\n    \"description\": \"Bài viết thử nghiệm cho nhiệm vụ 17\",\n    \"content\": \"Nội dung bài viết bằng tiếng Việt.\",\n    \"status\": \"published\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set(\"news_id\", String(pm.response.json().data.id)); }"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Cập nhật tin tức",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/private/update.php?id={{news_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "private",
+                "update.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{news_id}}"
+                }
+              ]
+            },
+            "description": "Cập nhật một phần. thumbnail = null để gỡ; sau Upload ảnh có thể thay null bằng \"{{thumbnail_path}}\". Chỉ dùng ảnh của mình.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"Tin công nghệ đã cập nhật\",\n    \"description\": \"Mô tả mới\",\n    \"content\": \"Nội dung mới\",\n    \"thumbnail\": null,\n    \"status\": \"published\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Tìm kiếm tin tức",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/private/search.php?keyword=c%C3%B4ng%20ngh%E1%BB%87&status=published&page=1&limit=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "private",
+                "search.php"
+              ],
+              "query": [
+                {
+                  "key": "keyword",
+                  "value": "c%C3%B4ng%20ngh%E1%BB%87"
+                },
+                {
+                  "key": "status",
+                  "value": "published"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Tìm title, description, content, status trong bài của mình. Xóa tham số status để tìm cả draft và published."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Sắp xếp tin tức",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/private/sort.php?sort_by=created_at&order=desc&page=1&limit=10",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "private",
+                "sort.php"
+              ],
+              "query": [
+                {
+                  "key": "sort_by",
+                  "value": "created_at"
+                },
+                {
+                  "key": "order",
+                  "value": "desc"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "sort_by: id, title, created_at, updated_at. order: asc hoặc desc. Chỉ liệt kê bài của mình."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Xóa tin tức",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/private/delete.php?id={{news_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "private",
+                "delete.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{news_id}}"
+                }
+              ]
+            },
+            "description": "Xóa bài của mình. Chạy sau khi kiểm tra đọc/sửa/tìm/sắp xếp."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "File Management",
+      "item": [
+        {
+          "name": "Upload file",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/files/upload.php",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "files",
+                "upload.php"
+              ]
+            },
+            "description": "Body → form-data → file → Select Files. Postman tự tạo Content-Type và boundary. Tự lưu file_id và thumbnail_path.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "",
+                  "description": "Chọn JPG/JPEG/PNG/WEBP/PDF, tối đa 5 MB."
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    const file = pm.response.json().data;",
+                  "    pm.collectionVariables.set(\"file_id\", String(file.id));",
+                  "    pm.collectionVariables.set(\"thumbnail_path\", file.file_path);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Xóa file",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/files/delete.php?id={{file_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "files",
+                "delete.php"
+              ],
+              "query": [
+                {
+                  "key": "id",
+                  "value": "{{file_id}}"
+                }
+              ]
+            },
+            "description": "Nếu nhận 409, cập nhật thumbnail: null hoặc xóa bài đang dùng ảnh rồi thử lại."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    }
+  ]
+}
