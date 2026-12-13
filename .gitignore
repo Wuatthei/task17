@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+/vendor/
+/uploads/*
+!/uploads/.gitkeep
+!/uploads/.htaccess
+*.log
+*.sql.bak
+/work/
+/.idea/
+/.vscode/
+/tests/test-results.json
+/tests/task17test_*
