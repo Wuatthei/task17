@@ -1,0 +1,24 @@
+Options -Indexes
+DirectoryIndex index.php
+
+RewriteEngine On
+RewriteRule ^$ api/index.php [L]
+# Chuyển Authorization tới PHP trên Apache/XAMPP.
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+# Bảo vệ .env, .git và các tệp ẩn, kể cả trong thư mục con.
+RewriteRule (^|/)\. - [F,L]
+RewriteRule ^(?:backend|database|postman|tests)(?:/|$) - [F,L,NC]
+RewriteRule ^api/(?:config|helpers|middleware|models)(?:/|$) - [F,L,NC]
+RewriteRule ^api/bootstrap\.php$ - [F,L,NC]
+RewriteRule ^(?:README\.md|TEST_REPORT\.md)$ - [F,L,NC]
+
+ErrorDocument 400 /task17/api/error.php
+ErrorDocument 403 /task17/api/error.php
+ErrorDocument 404 /task17/api/error.php
+ErrorDocument 405 /task17/api/error.php
+ErrorDocument 413 /task17/api/error.php
+ErrorDocument 500 /task17/api/error.php
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>
